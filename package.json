@@ -1,0 +1,12 @@
+{
+  "name": "my-food-map",
+  "version": "1.0.0",
+  "description": "我的美食地圖 My Food Map - 全端美食介紹網站（零外部套件）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

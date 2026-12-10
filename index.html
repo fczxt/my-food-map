@@ -931,55 +931,84 @@
     };
 
     // ===========================
-    // 3. 前端 API 服務層 (對應後端 RESTful API 規格)
+    // 3. 前端 API 服務層 (優先串接真實後端 /api/*，靜態環境自動降級)
     // ===========================
     const FoodMapAPI = {
-      getCategories() {
-        return DB.categories.map(cat => ({
-          ...cat,
-          postCount: DB.posts.filter(p => p.categorySlug === cat.slug).length
-        }));
+      _categoriesCache: null,
+
+      async _fetchJson(url) {
+        if (window.location.protocol === 'file:') {
+          throw new Error('Static file protocol');
+        }
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      },
+
+      async getCategories() {
+        try {
+          const data = await this._fetchJson('/api/categories');
+          this._categoriesCache = data.categories;
+          return data.categories;
+        } catch {
+          const fallback = DB.categories.map(cat => ({
+            ...cat,
+            postCount: DB.posts.filter(p => p.categorySlug === cat.slug).length
+          }));
+          this._categoriesCache = fallback;
+          return fallback;
+        }
       },
 
       getCategoryBySlug(slug) {
-        return DB.categories.find(cat => cat.slug === slug) || null;
+        const list = this._categoriesCache || DB.categories;
+        return list.find(cat => cat.slug === slug) || null;
       },
 
-      getPosts({ category = '', tag = '', q = '', limit = null } = {}) {
-        let results = [...DB.posts];
-
-        if (category) {
-          results = results.filter(p => p.categorySlug === category);
+      async getPosts({ category = '', tag = '', q = '', limit = null } = {}) {
+        try {
+          const params = new URLSearchParams();
+          if (category) params.set('category', category);
+          if (tag && tag !== '全部') params.set('tag', tag);
+          if (q && q.trim() !== '') params.set('q', q.trim());
+          if (limit) params.set('limit', String(limit));
+          const qs = params.toString();
+          const data = await this._fetchJson(`/api/posts${qs ? `?${qs}` : ''}`);
+          return data.posts;
+        } catch {
+          let results = [...DB.posts];
+          if (category) {
+            results = results.filter(p => p.categorySlug === category);
+          }
+          if (tag && tag !== '全部') {
+            results = results.filter(p => p.tags.includes(tag));
+          }
+          if (q && q.trim() !== '') {
+            const keyword = q.trim().toLowerCase();
+            results = results.filter(p =>
+              p.title.toLowerCase().includes(keyword) ||
+              p.excerpt.toLowerCase().includes(keyword) ||
+              p.location.toLowerCase().includes(keyword) ||
+              p.tags.some(t => t.toLowerCase().includes(keyword))
+            );
+          }
+          results.sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
+          if (limit) results = results.slice(0, limit);
+          return results;
         }
-        if (tag && tag !== '全部') {
-          results = results.filter(p => p.tags.includes(tag));
-        }
-        if (q && q.trim() !== '') {
-          const keyword = q.trim().toLowerCase();
-          results = results.filter(p =>
-            p.title.toLowerCase().includes(keyword) ||
-            p.excerpt.toLowerCase().includes(keyword) ||
-            p.location.toLowerCase().includes(keyword) ||
-            p.tags.some(t => t.toLowerCase().includes(keyword))
-          );
-        }
-
-        // 依日期由新到舊排序
-        results.sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
-
-        if (limit) {
-          results = results.slice(0, limit);
-        }
-        return results;
       },
 
-      getPostBySlug(slug) {
-        const post = DB.posts.find(p => p.slug === slug);
-        if (!post) return null;
-        const related = DB.posts
-          .filter(p => p.categorySlug === post.categorySlug && p.slug !== post.slug)
-          .slice(0, 2);
-        return { post, related };
+      async getPostBySlug(slug) {
+        try {
+          return await this._fetchJson(`/api/posts/${encodeURIComponent(slug)}`);
+        } catch {
+          const post = DB.posts.find(p => p.slug === slug);
+          if (!post) return null;
+          const related = DB.posts
+            .filter(p => p.categorySlug === post.categorySlug && p.slug !== post.slug)
+            .slice(0, 2);
+          return { post, related };
+        }
       }
     };
 
@@ -1015,8 +1044,8 @@
     // ===========================
     // 5. UI 元件渲染函式
     // ===========================
-    function renderNavbar(activeRoute) {
-      const categories = FoodMapAPI.getCategories();
+    async function renderNavbar(activeRoute) {
+      const categories = await FoodMapAPI.getCategories();
       const navItemsHtml = categories.map(cat => {
         const isActive = activeRoute.view === 'category' && activeRoute.slug === cat.slug;
         return `<a href="#/category/${cat.slug}" class="nav-link ${isActive ? 'active' : ''}">${cat.name}</a>`;
@@ -1055,9 +1084,11 @@
       `;
     }
 
-    function renderHomeView() {
-      const categories = FoodMapAPI.getCategories();
-      const filteredPosts = FoodMapAPI.getPosts({ q: state.searchQuery });
+    async function renderHomeView() {
+      const [categories, filteredPosts] = await Promise.all([
+        FoodMapAPI.getCategories(),
+        FoodMapAPI.getPosts({ q: state.searchQuery })
+      ]);
 
       const app = document.getElementById('app');
       app.innerHTML = `
@@ -1168,27 +1199,31 @@
         clearBtn.classList.toggle('visible', val.length > 0);
 
         clearTimeout(searchDebounceTimer);
-        searchDebounceTimer = setTimeout(() => {
-          const posts = FoodMapAPI.getPosts({ q: state.searchQuery });
-          document.getElementById('articlesContainer').innerHTML = renderArticlesOrEmpty(posts);
+        searchDebounceTimer = setTimeout(async () => {
+          const posts = await FoodMapAPI.getPosts({ q: state.searchQuery });
+          const container = document.getElementById('articlesContainer');
+          if (container) container.innerHTML = renderArticlesOrEmpty(posts);
         }, 300);
       });
 
       clearBtn.addEventListener('click', resetSearch);
     }
 
-    function resetSearch() {
+    async function resetSearch() {
       state.searchQuery = '';
       const input = document.getElementById('searchInput');
       const clearBtn = document.getElementById('searchClear');
       if (input) input.value = '';
       if (clearBtn) clearBtn.classList.remove('visible');
-      const posts = FoodMapAPI.getPosts();
+      const posts = await FoodMapAPI.getPosts();
       const container = document.getElementById('articlesContainer');
       if (container) container.innerHTML = renderArticlesOrEmpty(posts);
     }
 
-    function renderCategoryView(slug) {
+    async function renderCategoryView(slug) {
+      if (!FoodMapAPI._categoriesCache) {
+        await FoodMapAPI.getCategories();
+      }
       const category = FoodMapAPI.getCategoryBySlug(slug);
       if (!category) {
         navigate('#/');
@@ -1200,7 +1235,7 @@
         state.selectedTag = '全部';
       }
 
-      const posts = FoodMapAPI.getPosts({ category: slug, tag: state.selectedTag });
+      const posts = await FoodMapAPI.getPosts({ category: slug, tag: state.selectedTag });
 
       const app = document.getElementById('app');
       app.innerHTML = `
@@ -1240,8 +1275,11 @@
       renderCategoryView(categorySlug);
     }
 
-    function renderPostDetailView(slug) {
-      const data = FoodMapAPI.getPostBySlug(slug);
+    async function renderPostDetailView(slug) {
+      if (!FoodMapAPI._categoriesCache) {
+        await FoodMapAPI.getCategories();
+      }
+      const data = await FoodMapAPI.getPostBySlug(slug);
       if (!data) {
         navigate('#/');
         return;
@@ -1332,17 +1370,17 @@
       toggle.setAttribute('aria-expanded', String(isOpen));
     });
 
-    function renderApp() {
+    async function renderApp() {
       const route = parseRoute();
-      renderNavbar(route);
+      await renderNavbar(route);
 
       if (route.view === 'category') {
-        renderCategoryView(route.slug);
+        await renderCategoryView(route.slug);
       } else if (route.view === 'post') {
-        renderPostDetailView(route.slug);
+        await renderPostDetailView(route.slug);
       } else {
         state.selectedTag = '全部';
-        renderHomeView();
+        await renderHomeView();
       }
     }
 
