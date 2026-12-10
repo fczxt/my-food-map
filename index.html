@@ -702,6 +702,214 @@
       .search-wrapper {
         max-width: 100%;
       }
+      .admin-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Favorites, Ratings & Admin Styles */
+    .fav-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: rgba(255, 253, 249, 0.92);
+      color: var(--coffee-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform var(--transition), color var(--transition), background-color var(--transition);
+      z-index: 2;
+    }
+    .fav-btn:hover {
+      transform: scale(1.08);
+      color: var(--accent-orange);
+    }
+    .fav-btn.active {
+      color: var(--accent-orange);
+      background-color: #fff;
+    }
+    .article-cover-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .article-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--coffee-muted);
+    }
+    .rating-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+      color: var(--coffee-dark);
+    }
+    .rating-star-icon {
+      color: #E59A28;
+      display: inline-flex;
+    }
+    .rating-widget {
+      margin-top: 24px;
+      padding: 18px 20px;
+      background-color: var(--bg-soft);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .star-buttons {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .star-btn {
+      color: var(--coffee-light);
+      padding: 4px;
+      transition: color var(--transition), transform var(--transition);
+      display: inline-flex;
+    }
+    .star-btn:hover,
+    .star-btn.filled {
+      color: #E59A28;
+      transform: scale(1.1);
+    }
+    .nav-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background-color: var(--accent-orange);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .footer-link {
+      color: var(--coffee-light);
+      font-size: 0.85rem;
+      opacity: 0.85;
+      transition: opacity var(--transition);
+    }
+    .footer-link:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    /* Admin Console */
+    .admin-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 28px;
+    }
+    .admin-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+    .form-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--coffee-dark);
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--coffee-light);
+      background-color: #fff;
+      color: var(--coffee-dark);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: var(--accent-orange);
+    }
+    .upload-preview {
+      margin-top: 8px;
+      max-height: 180px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border-color);
+    }
+    .admin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .admin-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background-color: #fff;
+    }
+    .admin-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-danger {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background-color: #FCE8E6;
+      color: #B3261E;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .btn-danger:hover {
+      background-color: #F8D0CC;
+    }
+    .status-msg {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .status-msg.show {
+      display: block;
+    }
+    .status-msg.success {
+      background-color: #E6F4EA;
+      color: #137333;
+    }
+    .status-msg.error {
+      background-color: #FCE8E6;
+      color: #B3261E;
     }
   </style>
 </head>
@@ -731,8 +939,9 @@
 
   <!-- 頁尾 -->
   <footer>
-    <div class="container">
+    <div class="container footer-inner">
       <p>© 2026 我的美食地圖</p>
+      <a href="#/admin" class="footer-link">管理後台</a>
     </div>
   </footer>
 
@@ -751,7 +960,12 @@
       arrowLeft: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>',
       calendar: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>',
       mapPin: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
-      tag: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>'
+      tag: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>',
+      heart: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+      heartFilled: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+      star: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+      upload: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>',
+      lock: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
     };
 
     // ===========================
@@ -1009,6 +1223,124 @@
             .slice(0, 2);
           return { post, related };
         }
+      },
+
+      async ratePost(slug, score) {
+        const res = await fetch(`/api/posts/${encodeURIComponent(slug)}/rating`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ score })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || '評分失敗');
+        return data;
+      }
+    };
+
+    const AdminAPI = {
+      async verify(secret) {
+        const res = await fetch('/api/admin/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ secret })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || '密碼驗證失敗');
+        return true;
+      },
+
+      async uploadImage(secret, filename, dataBase64) {
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-secret': secret
+          },
+          body: JSON.stringify({ filename, dataBase64 })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || '圖片上傳失敗');
+        return data.url;
+      },
+
+      async createPost(secret, payload) {
+        const res = await fetch('/api/posts', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-secret': secret
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || '新增文章失敗');
+        return data.post;
+      },
+
+      async updatePost(secret, id, payload) {
+        const res = await fetch(`/api/posts/${id}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-secret': secret
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || '更新文章失敗');
+        return data.post;
+      },
+
+      async deletePost(secret, id) {
+        const res = await fetch(`/api/posts/${id}`, {
+          method: 'DELETE',
+          headers: { 'x-admin-secret': secret }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || '刪除文章失敗');
+        return data;
+      }
+    };
+
+    // LocalStorage 收藏清單 & 評分紀錄
+    const FavoritesStore = {
+      KEY: 'foodmap_favorites',
+      getAll() {
+        try {
+          return JSON.parse(localStorage.getItem(this.KEY) || '[]');
+        } catch {
+          return [];
+        }
+      },
+      has(slug) {
+        return this.getAll().includes(slug);
+      },
+      toggle(slug) {
+        const list = this.getAll();
+        const idx = list.indexOf(slug);
+        if (idx >= 0) list.splice(idx, 1);
+        else list.push(slug);
+        localStorage.setItem(this.KEY, JSON.stringify(list));
+        return idx < 0;
+      }
+    };
+
+    const UserRatingsStore = {
+      KEY: 'foodmap_user_ratings',
+      get(slug) {
+        try {
+          const map = JSON.parse(localStorage.getItem(this.KEY) || '{}');
+          return map[slug] || 0;
+        } catch {
+          return 0;
+        }
+      },
+      set(slug, score) {
+        try {
+          const map = JSON.parse(localStorage.getItem(this.KEY) || '{}');
+          map[slug] = score;
+          localStorage.setItem(this.KEY, JSON.stringify(map));
+        } catch {}
       }
     };
 
@@ -1017,18 +1349,34 @@
     // ===========================
     const state = {
       searchQuery: '',
-      selectedTag: '全部'
+      selectedTag: '全部',
+      adminSecret: sessionStorage.getItem('foodmap_admin_secret') || '',
+      editingPostId: null,
+      uploadedCoverUrl: ''
     };
 
     let searchDebounceTimer = null;
 
     function navigate(hash) {
+      if (window.location.pathname !== '/' && window.location.pathname !== '/index.html') {
+        window.history.replaceState(null, '', '/' + hash);
+        closeMobileMenu();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        renderApp();
+        return;
+      }
       window.location.hash = hash;
       closeMobileMenu();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function parseRoute() {
+      const pathname = window.location.pathname;
+      if (!window.location.hash) {
+        if (pathname === '/admin') return { view: 'admin' };
+        if (pathname === '/favorites') return { view: 'favorites' };
+      }
+
       const hash = window.location.hash || '#/';
       const path = hash.replace(/^#/, '');
 
@@ -1037,6 +1385,12 @@
       }
       if (path.startsWith('/posts/')) {
         return { view: 'post', slug: path.replace('/posts/', '') };
+      }
+      if (path === '/favorites') {
+        return { view: 'favorites' };
+      }
+      if (path === '/admin') {
+        return { view: 'admin' };
       }
       return { view: 'home' };
     }
@@ -1051,33 +1405,61 @@
         return `<a href="#/category/${cat.slug}" class="nav-link ${isActive ? 'active' : ''}">${cat.name}</a>`;
       }).join('');
 
+      const favCount = FavoritesStore.getAll().length;
       const homeActive = activeRoute.view === 'home' ? 'active' : '';
-      const fullNav = `<a href="#/" class="nav-link ${homeActive}">首頁</a>${navItemsHtml}`;
+      const favActive = activeRoute.view === 'favorites' ? 'active' : '';
+      const fullNav = `
+        <a href="#/" class="nav-link ${homeActive}">首頁</a>
+        ${navItemsHtml}
+        <a href="#/favorites" class="nav-link ${favActive}">收藏清單${favCount > 0 ? `<span class="nav-badge">${favCount}</span>` : ''}</a>
+      `;
 
       document.getElementById('desktopNav').innerHTML = fullNav;
       document.getElementById('mobileNav').innerHTML = fullNav;
+    }
+
+    function toggleFavoriteFromCard(event, slug) {
+      event.stopPropagation();
+      FavoritesStore.toggle(slug);
+      renderApp();
     }
 
     function renderArticleCard(post) {
       const category = FoodMapAPI.getCategoryBySlug(post.categorySlug);
       const gradient = category ? category.gradient : 'linear-gradient(135deg, #8C6D53, #4A3525)';
       const iconSvg = category ? ICONS[category.icon] : ICONS.utensils;
+      const isFav = FavoritesStore.has(post.slug);
+      const ratingDisplay = post.avgRating > 0
+        ? `<span class="rating-badge"><span class="rating-star-icon">${ICONS.star}</span> ${post.avgRating} (${post.ratingCount})</span>`
+        : '';
 
       return `
         <article class="article-card" onclick="navigate('#/posts/${post.slug}')">
           <div class="article-cover" style="background: ${gradient};">
-            <span class="article-cover-badge">${category ? category.name : ''}</span>
-            <div style="opacity: 0.9; transform: scale(1.6);" aria-hidden="true">${iconSvg}</div>
+            ${post.coverImage ? `<img src="${escapeHtml(post.coverImage)}" alt="${escapeHtml(post.title)}" class="article-cover-img" />` : ''}
+            <span class="article-cover-badge" style="z-index: 2;">${category ? category.name : ''}</span>
+            <button
+              class="fav-btn ${isFav ? 'active' : ''}"
+              onclick="toggleFavoriteFromCard(event, '${post.slug}')"
+              aria-label="${isFav ? '取消收藏' : '加入收藏'}"
+              title="${isFav ? '取消收藏' : '加入收藏'}"
+            >
+              ${isFav ? ICONS.heartFilled : ICONS.heart}
+            </button>
+            ${!post.coverImage ? `<div style="opacity: 0.9; transform: scale(1.6);" aria-hidden="true">${iconSvg}</div>` : ''}
           </div>
           <div class="article-body">
-            <div class="article-date">
-              ${ICONS.calendar}
-              <span>${post.publishedAt}</span>
+            <div class="article-meta-row">
+              <div class="article-date">
+                ${ICONS.calendar}
+                <span>${post.publishedAt}</span>
+              </div>
+              ${ratingDisplay}
             </div>
-            <h3 class="article-title">${post.title}</h3>
-            <p class="article-excerpt">${post.excerpt}</p>
+            <h3 class="article-title">${escapeHtml(post.title)}</h3>
+            <p class="article-excerpt">${escapeHtml(post.excerpt)}</p>
             <div class="article-tags">
-              ${post.tags.map(tag => `<span class="tag-chip"># ${tag}</span>`).join('')}
+              ${post.tags.map(tag => `<span class="tag-chip"># ${escapeHtml(tag)}</span>`).join('')}
             </div>
           </div>
         </article>
@@ -1287,50 +1669,85 @@
 
       const { post, related } = data;
       const category = FoodMapAPI.getCategoryBySlug(post.categorySlug);
+      const isFav = FavoritesStore.has(post.slug);
+      const userScore = UserRatingsStore.get(post.slug);
 
       const app = document.getElementById('app');
       app.innerHTML = `
         <div class="container article-detail">
-          <div style="margin-bottom: 18px; display: flex; gap: 10px; flex-wrap: wrap;">
-            <button class="btn-secondary" onclick="navigate('#/category/${post.categorySlug}')">
-              ${ICONS.arrowLeft}
-              <span>回到${category ? category.name : '分類'}</span>
-            </button>
-            <button class="btn-secondary" onclick="navigate('#/')">
-              <span>回首頁</span>
+          <div style="margin-bottom: 18px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between; align-items: center;">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button class="btn-secondary" onclick="navigate('#/category/${post.categorySlug}')">
+                ${ICONS.arrowLeft}
+                <span>回到${category ? category.name : '分類'}</span>
+              </button>
+              <button class="btn-secondary" onclick="navigate('#/')">
+                <span>回首頁</span>
+              </button>
+            </div>
+            <button class="btn-secondary" id="detailFavBtn" style="color: ${isFav ? 'var(--accent-orange)' : 'var(--coffee-dark)'};">
+              ${isFav ? ICONS.heartFilled : ICONS.heart}
+              <span>${isFav ? '已收藏' : '加入收藏'}</span>
             </button>
           </div>
 
           <article class="detail-card">
             <div class="detail-cover" style="background: ${category ? category.gradient : '#8C6D53'};">
-              <span class="article-cover-badge" style="top: 18px; left: 18px; font-size: 0.85rem;">
+              ${post.coverImage ? `<img src="${escapeHtml(post.coverImage)}" alt="${escapeHtml(post.title)}" class="article-cover-img" />` : ''}
+              <span class="article-cover-badge" style="top: 18px; left: 18px; font-size: 0.85rem; z-index: 2;">
                 ${category ? category.name : ''}
               </span>
-              <div style="transform: scale(2.4); opacity: 0.9;" aria-hidden="true">
-                ${category ? ICONS[category.icon] : ICONS.utensils}
-              </div>
+              ${!post.coverImage ? `
+                <div style="transform: scale(2.4); opacity: 0.9;" aria-hidden="true">
+                  ${category ? ICONS[category.icon] : ICONS.utensils}
+                </div>
+              ` : ''}
             </div>
 
             <div class="detail-content">
               <div class="detail-meta">
                 <span class="detail-meta-item">${ICONS.calendar} ${post.publishedAt}</span>
-                <span class="detail-meta-item">${ICONS.mapPin} ${post.location}</span>
-                <span class="detail-meta-item">${ICONS.tag} 價位：${post.priceRange}</span>
+                <span class="detail-meta-item">${ICONS.mapPin} ${escapeHtml(post.location || '台灣')}</span>
+                <span class="detail-meta-item">${ICONS.tag} 價位：${escapeHtml(post.priceRange || '$')}</span>
+                <span class="detail-meta-item rating-badge" id="detailRatingSummary">
+                  <span class="rating-star-icon">${ICONS.star}</span>
+                  ${post.avgRating > 0 ? `${post.avgRating} / 5（${post.ratingCount} 則評分）` : '尚無評分'}
+                </span>
               </div>
 
-              <h1 class="detail-title">${post.title}</h1>
+              <h1 class="detail-title">${escapeHtml(post.title)}</h1>
 
               <div class="article-tags" style="margin-bottom: 24px;">
-                ${post.tags.map(t => `<span class="tag-chip"># ${t}</span>`).join('')}
+                ${post.tags.map(t => `<span class="tag-chip"># ${escapeHtml(t)}</span>`).join('')}
               </div>
 
               <div class="detail-body">
-                ${post.content.map(paragraph => `<p>${paragraph}</p>`).join('')}
+                ${post.content.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}
               </div>
 
-              <div class="detail-highlight">
-                <h4>美味筆記</h4>
-                <p>${post.highlight}</p>
+              ${post.highlight ? `
+                <div class="detail-highlight">
+                  <h4>美味筆記</h4>
+                  <p>${escapeHtml(post.highlight)}</p>
+                </div>
+              ` : ''}
+
+              <div class="rating-widget">
+                <div>
+                  <strong style="display: block; font-size: 0.95rem;">你推薦這道美食嗎？</strong>
+                  <span id="ratingFeedback" style="font-size: 0.85rem; color: var(--coffee-muted);">
+                    ${userScore > 0 ? `你已評分：${userScore} 顆星` : '點擊星星為這篇推薦評分'}
+                  </span>
+                </div>
+                <div class="star-buttons" id="starButtons">
+                  ${[1, 2, 3, 4, 5].map(num => `
+                    <button
+                      class="star-btn ${num <= userScore ? 'filled' : ''}"
+                      data-score="${num}"
+                      aria-label="給 ${num} 顆星"
+                    >${ICONS.star}</button>
+                  `).join('')}
+                </div>
               </div>
             </div>
           </article>
@@ -1345,6 +1762,334 @@
           ` : ''}
         </div>
       `;
+
+      document.getElementById('detailFavBtn').addEventListener('click', () => {
+        FavoritesStore.toggle(post.slug);
+        renderApp();
+      });
+
+      document.querySelectorAll('#starButtons .star-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const score = Number(btn.dataset.score);
+          try {
+            const updated = await FoodMapAPI.ratePost(post.slug, score);
+            UserRatingsStore.set(post.slug, score);
+            document.getElementById('ratingFeedback').textContent = `感謝評分！你給了 ${score} 顆星`;
+            document.getElementById('detailRatingSummary').innerHTML = `
+              <span class="rating-star-icon">${ICONS.star}</span>
+              ${updated.avgRating} / 5（${updated.ratingCount} 則評分）
+            `;
+            document.querySelectorAll('#starButtons .star-btn').forEach(b => {
+              b.classList.toggle('filled', Number(b.dataset.score) <= score);
+            });
+          } catch (err) {
+            document.getElementById('ratingFeedback').textContent = err.message || '目前為離線模式，無法送出評分';
+          }
+        });
+      });
+    }
+
+    async function renderFavoritesView() {
+      if (!FoodMapAPI._categoriesCache) {
+        await FoodMapAPI.getCategories();
+      }
+      const savedSlugs = FavoritesStore.getAll();
+      const allPosts = await FoodMapAPI.getPosts();
+      const favPosts = allPosts.filter(p => savedSlugs.includes(p.slug));
+
+      const app = document.getElementById('app');
+      app.innerHTML = `
+        <section class="category-banner">
+          <div class="container">
+            <div class="breadcrumb">
+              <button onclick="navigate('#/')">首頁</button>
+              <span>/</span>
+              <span>收藏清單</span>
+            </div>
+            <h1 class="section-title" style="font-size: 1.9rem;">我的美食收藏清單</h1>
+            <p class="section-subtitle">免登入即可儲存想吃的美食（儲存在瀏覽器 LocalStorage）</p>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="container">
+            ${favPosts.length > 0
+              ? `<div class="articles-grid">${favPosts.map(renderArticleCard).join('')}</div>`
+              : `
+                <div class="empty-state">
+                  <div class="empty-state-icon">${ICONS.heart}</div>
+                  <h3>目前還沒有收藏任何美食</h3>
+                  <p style="margin-bottom: 16px;">點擊文章卡片右上角的愛心圖示，就能把喜歡的美食存到這裡</p>
+                  <button class="btn-primary" onclick="navigate('#/')">去逛逛美食</button>
+                </div>
+              `
+            }
+          </div>
+        </section>
+      `;
+    }
+
+    async function renderAdminView() {
+      const app = document.getElementById('app');
+
+      if (!state.adminSecret) {
+        app.innerHTML = `
+          <section class="section">
+            <div class="container" style="max-width: 460px;">
+              <div class="admin-card">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+                  <div class="category-icon">${ICONS.lock}</div>
+                  <div>
+                    <h1 class="section-title" style="font-size: 1.35rem;">管理後台登入</h1>
+                    <p class="section-subtitle">預設密碼：<code>foodmap2026</code></p>
+                  </div>
+                </div>
+                <div id="adminLoginMsg" class="status-msg error"></div>
+                <form id="adminLoginForm" style="display: flex; flex-direction: column; gap: 14px;">
+                  <div class="form-group">
+                    <label class="form-label" for="adminSecretInput">管理密碼</label>
+                    <input type="password" id="adminSecretInput" class="form-control" placeholder="請輸入管理密碼" required />
+                  </div>
+                  <button type="submit" class="btn-primary" style="justify-content: center;">進入後台</button>
+                </form>
+              </div>
+            </div>
+          </section>
+        `;
+
+        document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const secret = document.getElementById('adminSecretInput').value;
+          const msgEl = document.getElementById('adminLoginMsg');
+          try {
+            await AdminAPI.verify(secret);
+            state.adminSecret = secret;
+            sessionStorage.setItem('foodmap_admin_secret', secret);
+            renderAdminView();
+          } catch (err) {
+            msgEl.textContent = err.message;
+            msgEl.classList.add('show');
+          }
+        });
+        return;
+      }
+
+      const [categories, posts] = await Promise.all([
+        FoodMapAPI.getCategories(),
+        FoodMapAPI.getPosts()
+      ]);
+
+      const editingPost = state.editingPostId ? posts.find(p => p.id === state.editingPostId) : null;
+      const currentCover = state.uploadedCoverUrl || (editingPost ? editingPost.coverImage : '');
+
+      app.innerHTML = `
+        <section class="category-banner">
+          <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <h1 class="section-title" style="font-size: 1.7rem;">My Food Map 發文後台</h1>
+              <p class="section-subtitle">新增、編輯、刪除美食文章並上傳封面圖片（即時寫入 SQLite 資料庫）</p>
+            </div>
+            <button class="btn-secondary" id="adminLogoutBtn">登出後台</button>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="container">
+            <div class="admin-card">
+              <h2 class="section-title" style="font-size: 1.25rem; margin-bottom: 16px;">
+                ${editingPost ? `編輯文章：${escapeHtml(editingPost.title)}` : '新增美食文章'}
+              </h2>
+              <div id="adminFormMsg" class="status-msg"></div>
+
+              <form id="adminPostForm" class="admin-form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="postTitle">文章標題 *</label>
+                  <input id="postTitle" class="form-control" required value="${editingPost ? escapeHtml(editingPost.title) : ''}" placeholder="例如：台北巷弄必吃豆花" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="postCategory">美食分類 *</label>
+                  <select id="postCategory" class="form-control" required>
+                    ${categories.map(c => `
+                      <option value="${c.slug}" ${editingPost && editingPost.categorySlug === c.slug ? 'selected' : ''}>${c.name}</option>
+                    `).join('')}
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="postTags">子標籤（用逗號分隔）</label>
+                  <input id="postTags" class="form-control" value="${editingPost ? escapeHtml(editingPost.tags.join(', ')) : ''}" placeholder="例如：小吃, 麵類" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="postLocation">店家地區</label>
+                  <input id="postLocation" class="form-control" value="${editingPost ? escapeHtml(editingPost.location) : ''}" placeholder="例如：台北大安區" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="postPrice">價位區間</label>
+                  <select id="postPrice" class="form-control">
+                    ${['$', '$$', '$$$'].map(pr => `
+                      <option value="${pr}" ${editingPost && editingPost.priceRange === pr ? 'selected' : ''}>${pr}</option>
+                    `).join('')}
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="postImageFile">上傳封面圖片（PNG / JPG / WEBP，上限 5MB）</label>
+                  <input id="postImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="form-control" />
+                  <input id="postCoverUrl" type="hidden" value="${escapeHtml(currentCover)}" />
+                  ${currentCover ? `<img id="coverPreview" src="${escapeHtml(currentCover)}" class="upload-preview" alt="封面預覽" />` : `<img id="coverPreview" class="upload-preview" style="display:none;" alt="封面預覽" />`}
+                </div>
+
+                <div class="form-group full">
+                  <label class="form-label" for="postExcerpt">文章摘要 *</label>
+                  <input id="postExcerpt" class="form-control" required value="${editingPost ? escapeHtml(editingPost.excerpt) : ''}" placeholder="簡短介紹這篇文章的重點（顯示在首頁卡片）" />
+                </div>
+
+                <div class="form-group full">
+                  <label class="form-label" for="postHighlight">美味筆記（推薦亮點）</label>
+                  <input id="postHighlight" class="form-control" value="${editingPost ? escapeHtml(editingPost.highlight) : ''}" placeholder="例如：必點招牌餐點或排隊小建議" />
+                </div>
+
+                <div class="form-group full">
+                  <label class="form-label" for="postContent">完整文章內容 *（每換一行代表一個段落）</label>
+                  <textarea id="postContent" rows="5" class="form-control" required placeholder="寫下詳細的美食介紹...">${editingPost ? escapeHtml(editingPost.content.join('\n')) : ''}</textarea>
+                </div>
+
+                <div class="form-group full" style="flex-direction: row; gap: 10px; flex-wrap: wrap;">
+                  <button type="submit" class="btn-primary">
+                    ${ICONS.upload}
+                    <span>${editingPost ? '儲存更新' : '發布文章'}</span>
+                  </button>
+                  ${editingPost ? `<button type="button" class="btn-secondary" id="cancelEditBtn">取消編輯</button>` : ''}
+                </div>
+              </form>
+            </div>
+
+            <div class="admin-card">
+              <h2 class="section-title" style="font-size: 1.25rem; margin-bottom: 16px;">已發布文章管理（共 ${posts.length} 篇）</h2>
+              <div class="admin-list">
+                ${posts.map(p => {
+                  const cat = FoodMapAPI.getCategoryBySlug(p.categorySlug);
+                  return `
+                    <div class="admin-item">
+                      <div>
+                        <strong>${escapeHtml(p.title)}</strong>
+                        <div style="font-size: 0.84rem; color: var(--coffee-muted);">
+                          ${cat ? cat.name : ''} ・ ${p.publishedAt} ・ 評分 ${p.avgRating || 0} (${p.ratingCount || 0})
+                        </div>
+                      </div>
+                      <div class="admin-actions">
+                        <button class="btn-secondary" onclick="navigate('#/posts/${p.slug}')">查看</button>
+                        <button class="btn-secondary" onclick="startEditPost(${p.id})">編輯</button>
+                        <button class="btn-danger" onclick="deletePostAdmin(${p.id}, '${escapeHtml(p.title)}')">刪除</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+        state.adminSecret = '';
+        state.editingPostId = null;
+        state.uploadedCoverUrl = '';
+        sessionStorage.removeItem('foodmap_admin_secret');
+        renderAdminView();
+      });
+
+      const cancelBtn = document.getElementById('cancelEditBtn');
+      if (cancelBtn) {
+        cancelBtn.addEventListener('click', () => {
+          state.editingPostId = null;
+          state.uploadedCoverUrl = '';
+          renderAdminView();
+        });
+      }
+
+      document.getElementById('postImageFile').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const msgEl = document.getElementById('adminFormMsg');
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            msgEl.className = 'status-msg show success';
+            msgEl.textContent = '圖片上傳中...';
+            const url = await AdminAPI.uploadImage(state.adminSecret, file.name, reader.result);
+            state.uploadedCoverUrl = url;
+            document.getElementById('postCoverUrl').value = url;
+            const preview = document.getElementById('coverPreview');
+            preview.src = url;
+            preview.style.display = 'block';
+            msgEl.textContent = '圖片上傳成功！';
+          } catch (err) {
+            msgEl.className = 'status-msg show error';
+            msgEl.textContent = err.message;
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('adminPostForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const msgEl = document.getElementById('adminFormMsg');
+        const payload = {
+          title: document.getElementById('postTitle').value,
+          categorySlug: document.getElementById('postCategory').value,
+          tags: document.getElementById('postTags').value,
+          location: document.getElementById('postLocation').value,
+          priceRange: document.getElementById('postPrice').value,
+          coverImage: document.getElementById('postCoverUrl').value,
+          excerpt: document.getElementById('postExcerpt').value,
+          highlight: document.getElementById('postHighlight').value,
+          content: document.getElementById('postContent').value
+        };
+
+        try {
+          if (state.editingPostId) {
+            await AdminAPI.updatePost(state.adminSecret, state.editingPostId, payload);
+            state.editingPostId = null;
+            state.uploadedCoverUrl = '';
+            await renderAdminView();
+            const newMsg = document.getElementById('adminFormMsg');
+            newMsg.className = 'status-msg show success';
+            newMsg.textContent = '文章已更新！';
+          } else {
+            await AdminAPI.createPost(state.adminSecret, payload);
+            state.uploadedCoverUrl = '';
+            await renderAdminView();
+            const newMsg = document.getElementById('adminFormMsg');
+            newMsg.className = 'status-msg show success';
+            newMsg.textContent = '新文章已發布到資料庫！';
+          }
+        } catch (err) {
+          msgEl.className = 'status-msg show error';
+          msgEl.textContent = err.message;
+        }
+      });
+    }
+
+    function startEditPost(id) {
+      state.editingPostId = id;
+      state.uploadedCoverUrl = '';
+      renderAdminView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function deletePostAdmin(id, title) {
+      if (!confirm(`確定要刪除「${title}」嗎？`)) return;
+      try {
+        await AdminAPI.deletePost(state.adminSecret, id);
+        if (state.editingPostId === id) state.editingPostId = null;
+        await renderAdminView();
+      } catch (err) {
+        alert(err.message);
+      }
     }
 
     // ===========================
@@ -1378,6 +2123,10 @@
         await renderCategoryView(route.slug);
       } else if (route.view === 'post') {
         await renderPostDetailView(route.slug);
+      } else if (route.view === 'favorites') {
+        await renderFavoritesView();
+      } else if (route.view === 'admin') {
+        await renderAdminView();
       } else {
         state.selectedTag = '全部';
         await renderHomeView();

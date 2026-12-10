@@ -1,6 +1,7 @@
 data/foodmap.db
 data/foodmap.db-wal
 data/foodmap.db-shm
+public/uploads/
 .env
 .DS_Store
 node_modules/
