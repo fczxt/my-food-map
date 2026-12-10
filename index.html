@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的美食地圖 | My Food Map</title>
+  <style>
+    :root {
+      --bg-cream: #FAF6F0;
+      --bg-card: #FFFDF9;
+      --bg-soft: #F2EAE0;
+      --coffee-light: #E4D7C5;
+      --coffee-mid: #8C6D53;
+      --coffee-dark: #4A3525;
+      --coffee-muted: #756151;
+      --accent-orange: #E86A33;
+      --accent-orange-hover: #D4551E;
+      --accent-orange-soft: #FDECE4;
+      --border-color: #E6DDD0;
+      --shadow-sm: 0 2px 8px rgba(74, 53, 37, 0.06);
+      --shadow-md: 0 8px 24px rgba(74, 53, 37, 0.10);
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --transition: 0.25s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--coffee-dark);
+      line-height: 1.65;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: rgba(250, 246, 240, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--coffee-dark);
+      letter-spacing: 0.02em;
+    }
+
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background-color: var(--accent-orange);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-link {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--coffee-muted);
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background-color: var(--accent-orange-soft);
+      color: var(--accent-orange-hover);
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      align-items: center;
+      justify-content: center;
+      color: var(--coffee-dark);
+      background-color: var(--bg-soft);
+    }
+
+    .mobile-menu {
+      display: none;
+      flex-direction: column;
+      padding: 12px 20px 18px;
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      gap: 6px;
+    }
+
+    .mobile-menu.open {
+      display: flex;
+    }
+
+    .mobile-menu .nav-link {
+      display: block;
+      padding: 10px 14px;
+      border-radius: 10px;
+    }
+
+    /* Main Content */
+    main {
+      flex: 1;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      padding: 64px 0 72px;
+      background: linear-gradient(135deg, #4A3525 0%, #6E4E37 55%, #8C6D53 100%);
+      color: #FFFDF9;
+      overflow: hidden;
+    }
+
+    .hero-bg-pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 0.14;
+      background-image: radial-gradient(#FAF6F0 1.5px, transparent 1.5px);
+      background-size: 26px 26px;
+      pointer-events: none;
+    }
+
+    .hero-bg-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 640px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background-color: rgba(255, 253, 249, 0.16);
+      border: 1px solid rgba(255, 253, 249, 0.25);
+      font-size: 0.85rem;
+      margin-bottom: 18px;
+      color: #FAF6F0;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 4.5vw, 2.85rem);
+      line-height: 1.25;
+      margin-bottom: 16px;
+      font-weight: 800;
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2.2vw, 1.15rem);
+      color: #F2EAE0;
+      margin-bottom: 28px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: 999px;
+      background-color: var(--accent-orange);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: background-color var(--transition), transform var(--transition);
+      box-shadow: 0 4px 14px rgba(232, 106, 51, 0.35);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-orange-hover);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background-color: var(--bg-soft);
+      color: var(--coffee-dark);
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background-color var(--transition);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--coffee-light);
+    }
+
+    /* Section */
+    .section {
+      padding: 52px 0;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--coffee-dark);
+    }
+
+    .section-subtitle {
+      font-size: 0.95rem;
+      color: var(--coffee-muted);
+      margin-top: 4px;
+    }
+
+    /* Categories Grid */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .category-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      text-align: left;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .category-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent-orange);
+    }
+
+    .category-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background-color: var(--accent-orange-soft);
+      color: var(--accent-orange);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .category-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--coffee-dark);
+    }
+
+    .category-desc {
+      font-size: 0.88rem;
+      color: var(--coffee-muted);
+      flex: 1;
+    }
+
+    .category-meta {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-orange);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Search & Filter Bar */
+    .search-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 40px 11px 42px;
+      border-radius: 999px;
+      border: 1.5px solid var(--coffee-light);
+      background-color: var(--bg-card);
+      color: var(--coffee-dark);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-orange);
+      box-shadow: 0 0 0 3px rgba(232, 106, 51, 0.15);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--coffee-muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--coffee-muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    .search-clear:hover {
+      background-color: var(--bg-soft);
+      color: var(--coffee-dark);
+    }
+
+    /* Tag Filters */
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .filter-pill {
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--coffee-muted);
+      transition: all var(--transition);
+    }
+
+    .filter-pill:hover {
+      border-color: var(--coffee-mid);
+      color: var(--coffee-dark);
+    }
+
+    .filter-pill.active {
+      background-color: var(--accent-orange);
+      border-color: var(--accent-orange);
+      color: #fff;
+    }
+
+    /* Articles Grid */
+    .articles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .article-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition), box-shadow var(--transition);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+
+    .article-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .article-cover {
+      height: 175px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .article-cover-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background-color: rgba(255, 253, 249, 0.92);
+      color: var(--coffee-dark);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .article-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 10px;
+    }
+
+    .article-date {
+      font-size: 0.8rem;
+      color: var(--coffee-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .article-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--coffee-dark);
+      line-height: 1.4;
+    }
+
+    .article-card:hover .article-title {
+      color: var(--accent-orange);
+    }
+
+    .article-excerpt {
+      font-size: 0.9rem;
+      color: var(--coffee-muted);
+      flex: 1;
+    }
+
+    .article-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .tag-chip {
+      font-size: 0.76rem;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background-color: var(--bg-soft);
+      color: var(--coffee-mid);
+      font-weight: 500;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 56px 20px;
+      background-color: var(--bg-card);
+      border: 1px dashed var(--coffee-light);
+      border-radius: var(--radius-lg);
+      color: var(--coffee-muted);
+    }
+
+    .empty-state-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background-color: var(--bg-soft);
+      color: var(--coffee-mid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-state h3 {
+      color: var(--coffee-dark);
+      margin-bottom: 6px;
+    }
+
+    /* Category Page Header */
+    .category-banner {
+      background-color: var(--bg-soft);
+      border-bottom: 1px solid var(--border-color);
+      padding: 36px 0;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--coffee-muted);
+      margin-bottom: 12px;
+    }
+
+    .breadcrumb button:hover {
+      color: var(--accent-orange);
+    }
+
+    /* Article Detail View */
+    .article-detail {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 36px 0 64px;
+    }
+
+    .detail-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .detail-cover {
+      height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      position: relative;
+    }
+
+    .detail-content {
+      padding: 32px;
+    }
+
+    .detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.88rem;
+      color: var(--coffee-muted);
+      margin-bottom: 16px;
+    }
+
+    .detail-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .detail-title {
+      font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+      line-height: 1.3;
+      color: var(--coffee-dark);
+      margin-bottom: 18px;
+    }
+
+    .detail-body p {
+      margin-bottom: 16px;
+      font-size: 1.03rem;
+      color: #3D2B1D;
+    }
+
+    .detail-highlight {
+      background-color: var(--bg-soft);
+      border-left: 4px solid var(--accent-orange);
+      padding: 16px 20px;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      margin: 22px 0;
+    }
+
+    .detail-highlight h4 {
+      color: var(--coffee-dark);
+      margin-bottom: 6px;
+      font-size: 0.98rem;
+    }
+
+    .detail-highlight p {
+      margin-bottom: 0;
+      font-size: 0.94rem;
+      color: var(--coffee-muted);
+    }
+
+    .related-section {
+      margin-top: 44px;
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    /* Footer */
+    footer {
+      background-color: var(--coffee-dark);
+      color: var(--coffee-light);
+      padding: 28px 0;
+      margin-top: auto;
+      text-align: center;
+      font-size: 0.92rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .categories-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .articles-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+      .menu-toggle {
+        display: flex;
+      }
+      .hero {
+        padding: 48px 0 56px;
+      }
+      .categories-grid,
+      .articles-grid,
+      .related-grid {
+        grid-template-columns: 1fr;
+      }
+      .detail-content {
+        padding: 22px 18px;
+      }
+      .detail-cover {
+        height: 190px;
+      }
+      .search-wrapper {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 導覽列 -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#/" class="logo" id="logoLink">
+        <span class="logo-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        </span>
+        <span>My Food Map</span>
+      </a>
+
+      <nav class="nav-links" aria-label="主導覽列" id="desktopNav"></nav>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="開啟選單" aria-expanded="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+      </button>
+    </div>
+    <nav class="mobile-menu" id="mobileNav" aria-label="手機版導覽列"></nav>
+  </header>
+
+  <!-- 動態頁面內容區 -->
+  <main id="app"></main>
+
+  <!-- 頁尾 -->
+  <footer>
+    <div class="container">
+      <p>© 2026 我的美食地圖</p>
+    </div>
+  </footer>
+
+  <script>
+    // ===========================
+    // 1. 線條圖示庫 (Lucide-style SVG, 無 emoji)
+    // ===========================
+    const ICONS = {
+      utensils: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+      bowl: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a1 1 0 0 1 1 1 8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8 1 1 0 0 1 1-1Z"/><path d="M8 7c0-1.5 1-2 1-3.5"/><path d="M12 7c0-1.5 1-2 1-3.5"/><path d="M16 7c0-1.5 1-2 1-3.5"/></svg>',
+      cake: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/></svg>',
+      coffee: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg>',
+      search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+      close: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+      arrowRight: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
+      arrowLeft: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>',
+      calendar: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>',
+      mapPin: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+      tag: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>'
+    };
+
+    // ===========================
+    // 2. 模擬資料庫與種子資料 (對應規劃書 Schema)
+    // ===========================
+    const DB = {
+      categories: [
+        {
+          id: 1,
+          slug: 'snacks',
+          name: '台灣小吃',
+          description: '巷弄裡的經典滋味，包含麵類、飯類與各式傳統小吃。',
+          icon: 'bowl',
+          subTags: ['麵類', '飯類', '小吃'],
+          gradient: 'linear-gradient(135deg, #D97742 0%, #B85224 100%)'
+        },
+        {
+          id: 2,
+          slug: 'restaurants',
+          name: '餐廳',
+          description: '聚餐約會首選，收錄火鍋、日式料理與炭火燒肉推薦。',
+          icon: 'utensils',
+          subTags: ['火鍋', '日式料理', '燒肉'],
+          gradient: 'linear-gradient(135deg, #8C6D53 0%, #5C4330 100%)'
+        },
+        {
+          id: 3,
+          slug: 'desserts',
+          name: '甜點',
+          description: '療癒系午後時光，精選質感蛋糕、鬆餅與消暑冰品。',
+          icon: 'cake',
+          subTags: ['蛋糕', '鬆餅', '冰品'],
+          gradient: 'linear-gradient(135deg, #E2875A 0%, #C46036 100%)'
+        },
+        {
+          id: 4,
+          slug: 'drinks',
+          name: '飲料',
+          description: '日常必備儀式感，探索人氣手搖飲、精品咖啡與茶飲。',
+          icon: 'coffee',
+          subTags: ['手搖飲', '咖啡', '茶飲'],
+          gradient: 'linear-gradient(135deg, #A38063 0%, #73543C 100%)'
+        }
+      ],
+      posts: [
+        {
+          id: 1,
+          slug: 'taiwan-must-eat',
+          title: '台灣必吃美食',
+          categorySlug: 'snacks',
+          tags: ['飯類', '小吃'],
+          location: '台北大安區／永康街周邊',
+          priceRange: '$',
+          publishedAt: '2026-12-08',
+          excerpt: '從油亮鹹香的滷肉飯到現點現煎的酥脆蔥抓餅，帶你一次走訪最道地的街頭日常美味。',
+          highlight: '必點推薦：手切滷肉飯加半熟蛋、現煎九層塔蔥抓餅，銅板價就能吃得超滿足。',
+          content: [
+            '說到台灣的日常美食，走進巷弄裡的傳統小吃店總是最讓人安心。一碗熱騰騰的白飯淋上慢火熬煮的手切滷肉燥，膠質與醬香在嘴裡化開，搭配一顆半熟荷包蛋與爽口酸菜，就是最經典的幸福滋味。',
+            '除了飯類主食，下午時段街角飄香的蔥抓餅也是不可錯過的散步點心。外皮煎得金黃酥脆，裡層卻保有麵糰的 Q 彈嚼勁，加上蛋與九層塔後香氣更加分。',
+            '建議避開正中午的排隊尖峰，選在下午兩點左右前往，不僅能悠閒品嚐，也能順道逛逛周邊小店，用味蕾認識這座城市的溫度。'
+          ]
+        },
+        {
+          id: 2,
+          slug: 'dessert-lovers-collection',
+          title: '甜點控必收藏！',
+          categorySlug: 'desserts',
+          tags: ['蛋糕', '鬆餅'],
+          location: '台中西區／勤美草悟道',
+          priceRange: '$$',
+          publishedAt: '2026-12-06',
+          excerpt: '綿密濃郁的焦糖巴斯克乳酪蛋糕，配上現烤外酥內軟的舒芙蕾鬆餅，週末下午茶首選清單。',
+          highlight: '美味秘訣：巴斯克建議稍微回溫 5 分鐘再享用，中心半熟流心口感最迷人。',
+          content: [
+            '喜歡甜點的人，一定對表層帶點微焦苦甜、內裡卻如布丁般滑順的巴斯克乳酪蛋糕毫無抵抗力。這份清單精選了使用北海道十勝奶油乳酪製作的口袋名單，甜度恰到好處，吃完整塊也不覺得膩。',
+            '如果你偏愛現點現做的溫熱口感，舒芙蕾厚鬆餅絕對值得等待二十分鐘。打發蛋白帶來的空氣感，搭配自製伯爵茶鮮奶油與季節新鮮水果，每一口都是輕盈的雲朵滋味。',
+            '下次想找個安靜角落放空，不妨帶上一本書，點一份甜點與無糖熱茶，享受專屬於自己的療癒午後。'
+          ]
+        },
+        {
+          id: 3,
+          slug: 'midnight-beef-noodles',
+          title: '暖心紅燒牛肉麵地圖',
+          categorySlug: 'snacks',
+          tags: ['麵類', '小吃'],
+          location: '台北中正區',
+          priceRange: '$',
+          publishedAt: '2026-12-03',
+          excerpt: '牛骨與蔬果慢熬八小時的清甜湯頭，搭配厚實軟嫩的牛腱心與手工寬麵，天冷時來一碗最暖胃。',
+          highlight: '內行吃法：先喝一口原味湯頭，吃到一半再加入店家自製酸菜與辣牛油變換風味。',
+          content: [
+            '一碗好的牛肉麵，靈魂就在於湯頭的層次感。不同於死鹹的重口味，這家老字號選用牛大骨搭配洋蔥、白蘿蔔與中藥材慢熬，喝起來醇厚卻不厚重。',
+            '麵條可以依照個人喜好選擇細麵或手工寬家常麵，寬麵特別能吸附飽滿湯汁，搭配燉煮到筷子一夾就化開的半筋半肉，每一口都非常過癮。'
+          ]
+        },
+        {
+          id: 4,
+          slug: 'winter-hotpot-guide',
+          title: '個人鍋物與石頭火鍋精選',
+          categorySlug: 'restaurants',
+          tags: ['火鍋'],
+          location: '新北板橋區',
+          priceRange: '$$',
+          publishedAt: '2026-12-01',
+          excerpt: '麻油爆香洋蔥與蒜末的傳統石頭火鍋，涮上新鮮梅花豬與手工蛋餃，一個人也能自在開鍋。',
+          highlight: '必點配料：手工蛋餃、芋頭貢丸，吸飽爆香高湯後特別鮮甜。',
+          content: [
+            '想吃火鍋卻湊不齊一桌人？現在越來越多主打吧檯座位的個人石頭火鍋，讓你隨時想吃就能輕鬆出發。',
+            '店員會在桌邊先用麻油將洋蔥、乾魷魚與肉片爆炒至半熟再倒入高湯，鍋氣十足的湯底讓蔬菜與肉品都自帶香氣，冬天來上一鍋實在太滿足。'
+          ]
+        },
+        {
+          id: 5,
+          slug: 'japanese-donburi-and-yakiniku',
+          title: '職人系日式料理與炭火燒肉',
+          categorySlug: 'restaurants',
+          tags: ['日式料理', '燒肉'],
+          location: '台北中山區',
+          priceRange: '$$$',
+          publishedAt: '2026-11-28',
+          excerpt: '精選油花均勻的炭火燒肉拼盤與炙燒比目魚丼飯，下班後慰勞自己的質感餐廳推薦。',
+          highlight: '貼心提醒：熱門時段建議提前三天訂位，吧檯區還可欣賞師傅炭烤手藝。',
+          content: [
+            '週末想和朋友好好吃頓飯，日式燒肉與精緻日料總是不會出錯的選擇。炭火直烤鎖住肉汁，只需沾一點海鹽或現磨山葵，就能襯托出牛肉本身的甜味。',
+            '如果喜歡米食料理，店內的炙燒海味丼飯同樣表現亮眼，醋飯溫度適中，搭配微焦香氣的魚肉，令人一口接一口。'
+          ]
+        },
+        {
+          id: 6,
+          slug: 'summer-shaved-ice-and-gelato',
+          title: '質感義式冰淇淋與古早味冰品',
+          categorySlug: 'desserts',
+          tags: ['冰品'],
+          location: '台南中西區',
+          priceRange: '$',
+          publishedAt: '2026-11-24',
+          excerpt: '使用台灣在地水果製作的清爽雪酪，以及淋上濃郁黑糖漿的傳統粉粿挫冰，一年四季都想吃。',
+          highlight: '推薦口味：焙茶義式冰淇淋、鳳梨百香果雪酪，清爽不膩口。',
+          content: [
+            '誰說只有夏天才能吃冰？台南街頭的冰品選擇豐富，無論是低脂綿密的義式冰淇淋（Gelato），還是料多實在的古早味挫冰，各有死忠擁護者。',
+            '特別推薦以台灣焙茶與當季水果製作的雙球組合，茶韻回甘搭配水果酸甜，飯後吃一份剛剛好。'
+          ]
+        },
+        {
+          id: 7,
+          slug: 'artisan-pour-over-coffee',
+          title: '街角手沖咖啡與拿鐵日常',
+          categorySlug: 'drinks',
+          tags: ['咖啡'],
+          location: '台北民生社區',
+          priceRange: '$$',
+          publishedAt: '2026-11-20',
+          excerpt: '散發柑橘與花香的中淺焙手沖單品，搭配溫潤順口的燕麥奶拿鐵，開啟專注又放鬆的一天。',
+          highlight: '點餐建議：第一次來可請咖啡師依平時喜歡的酸苦程度推薦當日豆單。',
+          content: [
+            '走進木質調的社區咖啡館，空氣中瀰漫著剛磨好的咖啡豆香氣。這裡提供多款衣索比亞與哥倫比亞單品手沖，果酸明亮乾淨，尾韻帶有淡淡蜂蜜甜感。',
+            '不習慣黑咖啡的朋友，也可以試試中深焙配方豆搭配濃厚鮮乳或燕麥奶的熱拿鐵，綿密奶泡帶來滿滿的溫柔包覆感。'
+          ]
+        },
+        {
+          id: 8,
+          slug: 'roasted-oolong-milk-tea',
+          title: '茶香控必喝：手搖飲與精品茶飲',
+          categorySlug: 'drinks',
+          tags: ['手搖飲', '茶飲'],
+          location: '全台連鎖／台北信義區',
+          priceRange: '$',
+          publishedAt: '2026-11-15',
+          excerpt: '現萃高山烏龍與慢火烘焙鐵觀音鮮奶茶，無糖也能喝出茶葉回甘，外加 Q 彈白玉珍珠更對味。',
+          highlight: '黃金比例：建議點「微冰、微糖或無糖」，最能喝出原本茶葉的清香。',
+          content: [
+            '現代人喝手搖飲越來越講究茶底品質。這幾家主打原葉現萃的茶飲店，將台灣在地烏龍、金萱與紅玉紅茶沖煮出清澈茶湯，就算點無糖完全不澀口。',
+            '如果想多一點口感，加入蜂蜜熬煮的白玉珍珠或桂花凍，讓整杯茶飲層次更豐富，是下午提神的最佳良伴。'
+          ]
+        }
+      ]
+    };
+
+    // ===========================
+    // 3. 前端 API 服務層 (對應後端 RESTful API 規格)
+    // ===========================
+    const FoodMapAPI = {
+      getCategories() {
+        return DB.categories.map(cat => ({
+          ...cat,
+          postCount: DB.posts.filter(p => p.categorySlug === cat.slug).length
+        }));
+      },
+
+      getCategoryBySlug(slug) {
+        return DB.categories.find(cat => cat.slug === slug) || null;
+      },
+
+      getPosts({ category = '', tag = '', q = '', limit = null } = {}) {
+        let results = [...DB.posts];
+
+        if (category) {
+          results = results.filter(p => p.categorySlug === category);
+        }
+        if (tag && tag !== '全部') {
+          results = results.filter(p => p.tags.includes(tag));
+        }
+        if (q && q.trim() !== '') {
+          const keyword = q.trim().toLowerCase();
+          results = results.filter(p =>
+            p.title.toLowerCase().includes(keyword) ||
+            p.excerpt.toLowerCase().includes(keyword) ||
+            p.location.toLowerCase().includes(keyword) ||
+            p.tags.some(t => t.toLowerCase().includes(keyword))
+          );
+        }
+
+        // 依日期由新到舊排序
+        results.sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
+
+        if (limit) {
+          results = results.slice(0, limit);
+        }
+        return results;
+      },
+
+      getPostBySlug(slug) {
+        const post = DB.posts.find(p => p.slug === slug);
+        if (!post) return null;
+        const related = DB.posts
+          .filter(p => p.categorySlug === post.categorySlug && p.slug !== post.slug)
+          .slice(0, 2);
+        return { post, related };
+      }
+    };
+
+    // ===========================
+    // 4. 狀態管理與路由
+    // ===========================
+    const state = {
+      searchQuery: '',
+      selectedTag: '全部'
+    };
+
+    let searchDebounceTimer = null;
+
+    function navigate(hash) {
+      window.location.hash = hash;
+      closeMobileMenu();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function parseRoute() {
+      const hash = window.location.hash || '#/';
+      const path = hash.replace(/^#/, '');
+
+      if (path.startsWith('/category/')) {
+        return { view: 'category', slug: path.replace('/category/', '') };
+      }
+      if (path.startsWith('/posts/')) {
+        return { view: 'post', slug: path.replace('/posts/', '') };
+      }
+      return { view: 'home' };
+    }
+
+    // ===========================
+    // 5. UI 元件渲染函式
+    // ===========================
+    function renderNavbar(activeRoute) {
+      const categories = FoodMapAPI.getCategories();
+      const navItemsHtml = categories.map(cat => {
+        const isActive = activeRoute.view === 'category' && activeRoute.slug === cat.slug;
+        return `<a href="#/category/${cat.slug}" class="nav-link ${isActive ? 'active' : ''}">${cat.name}</a>`;
+      }).join('');
+
+      const homeActive = activeRoute.view === 'home' ? 'active' : '';
+      const fullNav = `<a href="#/" class="nav-link ${homeActive}">首頁</a>${navItemsHtml}`;
+
+      document.getElementById('desktopNav').innerHTML = fullNav;
+      document.getElementById('mobileNav').innerHTML = fullNav;
+    }
+
+    function renderArticleCard(post) {
+      const category = FoodMapAPI.getCategoryBySlug(post.categorySlug);
+      const gradient = category ? category.gradient : 'linear-gradient(135deg, #8C6D53, #4A3525)';
+      const iconSvg = category ? ICONS[category.icon] : ICONS.utensils;
+
+      return `
+        <article class="article-card" onclick="navigate('#/posts/${post.slug}')">
+          <div class="article-cover" style="background: ${gradient};">
+            <span class="article-cover-badge">${category ? category.name : ''}</span>
+            <div style="opacity: 0.9; transform: scale(1.6);" aria-hidden="true">${iconSvg}</div>
+          </div>
+          <div class="article-body">
+            <div class="article-date">
+              ${ICONS.calendar}
+              <span>${post.publishedAt}</span>
+            </div>
+            <h3 class="article-title">${post.title}</h3>
+            <p class="article-excerpt">${post.excerpt}</p>
+            <div class="article-tags">
+              ${post.tags.map(tag => `<span class="tag-chip"># ${tag}</span>`).join('')}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderHomeView() {
+      const categories = FoodMapAPI.getCategories();
+      const filteredPosts = FoodMapAPI.getPosts({ q: state.searchQuery });
+
+      const app = document.getElementById('app');
+      app.innerHTML = `
+        <!-- 主視覺 -->
+        <section class="hero">
+          <img src="public/images/food.png" alt="" class="hero-bg-image" onerror="this.style.display='none'" />
+          <div class="hero-bg-pattern"></div>
+          <div class="container hero-content">
+            <div class="hero-badge">
+              ${ICONS.mapPin}
+              <span>台灣美食探索指南</span>
+            </div>
+            <h1>探索美食，發現生活中的美味</h1>
+            <p>帶你認識各種美食，找到屬於自己的美味地圖</p>
+            <button class="btn-primary" id="exploreBtn">
+              <span>探索美食</span>
+              ${ICONS.arrowRight}
+            </button>
+          </div>
+        </section>
+
+        <!-- 美食分類 -->
+        <section class="section" id="categoriesSection">
+          <div class="container">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">美食分類</h2>
+                <p class="section-subtitle">選擇今天想品嚐的主題，開始你的美食探索</p>
+              </div>
+            </div>
+            <div class="categories-grid">
+              ${categories.map(cat => `
+                <button class="category-card" onclick="navigate('#/category/${cat.slug}')">
+                  <div class="category-icon" aria-hidden="true">${ICONS[cat.icon]}</div>
+                  <div class="category-name">${cat.name}</div>
+                  <p class="category-desc">${cat.description}</p>
+                  <span class="category-meta">
+                    <span>查看 ${cat.postCount} 篇文章</span>
+                    ${ICONS.arrowRight}
+                  </span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- 最新文章與即時搜尋 -->
+        <section class="section" style="padding-top: 12px;">
+          <div class="container">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">最新文章</h2>
+                <p class="section-subtitle">輸入關鍵字即時篩選你想找的美食介紹</p>
+              </div>
+              <div class="search-wrapper">
+                <span class="search-icon">${ICONS.search}</span>
+                <input
+                  type="text"
+                  id="searchInput"
+                  class="search-input"
+                  placeholder="搜尋文章標題、標籤或地區..."
+                  value="${escapeHtml(state.searchQuery)}"
+                  aria-label="搜尋文章"
+                />
+                <button id="searchClear" class="search-clear ${state.searchQuery ? 'visible' : ''}" aria-label="清除搜尋">
+                  ${ICONS.close}
+                </button>
+              </div>
+            </div>
+
+            <div id="articlesContainer">
+              ${renderArticlesOrEmpty(filteredPosts)}
+            </div>
+          </div>
+        </section>
+      `;
+
+      // 綁定「探索美食」平滑捲動按鈕
+      document.getElementById('exploreBtn').addEventListener('click', () => {
+        document.getElementById('categoriesSection').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      bindSearchEvents();
+    }
+
+    function renderArticlesOrEmpty(posts) {
+      if (posts.length === 0) {
+        return `
+          <div class="empty-state">
+            <div class="empty-state-icon">${ICONS.search}</div>
+            <h3>找不到相關美食，試試其他關鍵字吧</h3>
+            <p style="margin-bottom: 16px;">可以搜尋「滷肉飯」、「蛋糕」、「火鍋」或「咖啡」</p>
+            <button class="btn-secondary" onclick="resetSearch()">顯示全部文章</button>
+          </div>
+        `;
+      }
+      return `<div class="articles-grid">${posts.map(renderArticleCard).join('')}</div>`;
+    }
+
+    function bindSearchEvents() {
+      const input = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('searchClear');
+      if (!input) return;
+
+      input.addEventListener('input', (e) => {
+        const val = e.target.value;
+        state.searchQuery = val;
+        clearBtn.classList.toggle('visible', val.length > 0);
+
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+          const posts = FoodMapAPI.getPosts({ q: state.searchQuery });
+          document.getElementById('articlesContainer').innerHTML = renderArticlesOrEmpty(posts);
+        }, 300);
+      });
+
+      clearBtn.addEventListener('click', resetSearch);
+    }
+
+    function resetSearch() {
+      state.searchQuery = '';
+      const input = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('searchClear');
+      if (input) input.value = '';
+      if (clearBtn) clearBtn.classList.remove('visible');
+      const posts = FoodMapAPI.getPosts();
+      const container = document.getElementById('articlesContainer');
+      if (container) container.innerHTML = renderArticlesOrEmpty(posts);
+    }
+
+    function renderCategoryView(slug) {
+      const category = FoodMapAPI.getCategoryBySlug(slug);
+      if (!category) {
+        navigate('#/');
+        return;
+      }
+
+      const tags = ['全部', ...category.subTags];
+      if (!tags.includes(state.selectedTag)) {
+        state.selectedTag = '全部';
+      }
+
+      const posts = FoodMapAPI.getPosts({ category: slug, tag: state.selectedTag });
+
+      const app = document.getElementById('app');
+      app.innerHTML = `
+        <section class="category-banner">
+          <div class="container">
+            <div class="breadcrumb">
+              <button onclick="navigate('#/')">首頁</button>
+              <span>/</span>
+              <span>${category.name}</span>
+            </div>
+            <h1 class="section-title" style="font-size: 1.9rem;">${category.name}</h1>
+            <p class="section-subtitle">${category.description}</p>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="container">
+            <div class="filter-pills" role="tablist" aria-label="子分類篩選">
+              ${tags.map(tag => `
+                <button
+                  class="filter-pill ${state.selectedTag === tag ? 'active' : ''}"
+                  onclick="selectSubTag('${slug}', '${tag}')"
+                >${tag}</button>
+              `).join('')}
+            </div>
+
+            <div id="categoryArticles">
+              ${renderArticlesOrEmpty(posts)}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function selectSubTag(categorySlug, tag) {
+      state.selectedTag = tag;
+      renderCategoryView(categorySlug);
+    }
+
+    function renderPostDetailView(slug) {
+      const data = FoodMapAPI.getPostBySlug(slug);
+      if (!data) {
+        navigate('#/');
+        return;
+      }
+
+      const { post, related } = data;
+      const category = FoodMapAPI.getCategoryBySlug(post.categorySlug);
+
+      const app = document.getElementById('app');
+      app.innerHTML = `
+        <div class="container article-detail">
+          <div style="margin-bottom: 18px; display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn-secondary" onclick="navigate('#/category/${post.categorySlug}')">
+              ${ICONS.arrowLeft}
+              <span>回到${category ? category.name : '分類'}</span>
+            </button>
+            <button class="btn-secondary" onclick="navigate('#/')">
+              <span>回首頁</span>
+            </button>
+          </div>
+
+          <article class="detail-card">
+            <div class="detail-cover" style="background: ${category ? category.gradient : '#8C6D53'};">
+              <span class="article-cover-badge" style="top: 18px; left: 18px; font-size: 0.85rem;">
+                ${category ? category.name : ''}
+              </span>
+              <div style="transform: scale(2.4); opacity: 0.9;" aria-hidden="true">
+                ${category ? ICONS[category.icon] : ICONS.utensils}
+              </div>
+            </div>
+
+            <div class="detail-content">
+              <div class="detail-meta">
+                <span class="detail-meta-item">${ICONS.calendar} ${post.publishedAt}</span>
+                <span class="detail-meta-item">${ICONS.mapPin} ${post.location}</span>
+                <span class="detail-meta-item">${ICONS.tag} 價位：${post.priceRange}</span>
+              </div>
+
+              <h1 class="detail-title">${post.title}</h1>
+
+              <div class="article-tags" style="margin-bottom: 24px;">
+                ${post.tags.map(t => `<span class="tag-chip"># ${t}</span>`).join('')}
+              </div>
+
+              <div class="detail-body">
+                ${post.content.map(paragraph => `<p>${paragraph}</p>`).join('')}
+              </div>
+
+              <div class="detail-highlight">
+                <h4>美味筆記</h4>
+                <p>${post.highlight}</p>
+              </div>
+            </div>
+          </article>
+
+          ${related.length > 0 ? `
+            <div class="related-section">
+              <h2 class="section-title" style="font-size: 1.3rem;">更多${category ? category.name : ''}推薦</h2>
+              <div class="related-grid">
+                ${related.map(renderArticleCard).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // ===========================
+    // 6. 工具函式與初始化
+    // ===========================
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function closeMobileMenu() {
+      const mobileNav = document.getElementById('mobileNav');
+      const toggle = document.getElementById('menuToggle');
+      mobileNav.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+
+    document.getElementById('menuToggle').addEventListener('click', () => {
+      const mobileNav = document.getElementById('mobileNav');
+      const toggle = document.getElementById('menuToggle');
+      const isOpen = mobileNav.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    function renderApp() {
+      const route = parseRoute();
+      renderNavbar(route);
+
+      if (route.view === 'category') {
+        renderCategoryView(route.slug);
+      } else if (route.view === 'post') {
+        renderPostDetailView(route.slug);
+      } else {
+        state.selectedTag = '全部';
+        renderHomeView();
+      }
+    }
+
+    window.addEventListener('hashchange', () => {
+      closeMobileMenu();
+      renderApp();
+    });
+
+    window.addEventListener('DOMContentLoaded', renderApp);
+  </script>
+</body>
+</html>
